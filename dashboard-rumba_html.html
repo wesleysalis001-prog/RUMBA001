@@ -1,0 +1,543 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><base href="https://d16ilfvy4mv02r.cloudfront.net/workspaces/tsknK4H25Q3HRzvrOKI0hsj2CKwnEbNB/bbce7094-f5d9-450f-a726-aa1cd976fa47/files/">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Esquadrão Rumba – Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --indigo:#4f46e5;--violet:#7c3aed;--green:#16a34a;--red:#dc2626;
+  --amber:#f59e0b;--sky:#0ea5e9;--bg:#0f1117;--card:#1a1d2e;
+  --card2:#21243a;--border:#2a2d45;--text:#e2e8f0;--muted:#94a3b8;
+}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(135deg,#1a1d2e,#21243a);
+  border-bottom:1px solid var(--border);
+  padding:18px 28px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  position:sticky;top:0;z-index:100;
+}
+.hdr-left{display:flex;align-items:center;gap:14px;}
+.hdr-logo{font-size:2rem;}
+.hdr-title h1{font-size:1.3rem;font-weight:800;background:linear-gradient(90deg,#818cf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hdr-title p{font-size:.78rem;color:var(--muted);}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.5);}}
+.live-label{font-size:.78rem;color:#22c55e;font-weight:600;}
+.sel-mes{
+  background:var(--card2);border:1px solid var(--border);
+  color:var(--text);padding:7px 14px;border-radius:10px;font-size:.85rem;outline:none;cursor:pointer;
+}
+.btn-add{
+  background:linear-gradient(135deg,var(--indigo),var(--violet));
+  color:#fff;border:none;padding:8px 18px;border-radius:10px;
+  font-size:.85rem;font-weight:700;cursor:pointer;transition:opacity .2s;
+}
+.btn-add:hover{opacity:.85;}
+
+/* ── MAIN ── */
+main{max-width:1300px;margin:0 auto;padding:24px 16px;}
+
+/* ── ALERTS ── */
+#alerts-wrap{margin-bottom:20px;display:flex;flex-direction:column;gap:10px;}
+.alert-banner{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 18px;border-radius:14px;border:1px solid;
+  animation:slideIn .4s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.alert-banner.warn{background:#2d1f00;border-color:#f59e0b;color:#fcd34d;}
+.alert-banner.info{background:#0c1a2e;border-color:var(--sky);color:#7dd3fc;}
+.alert-icon{font-size:1.2rem;margin-top:2px;}
+.alert-body strong{display:block;font-size:.9rem;margin-bottom:3px;}
+.alert-body span{font-size:.78rem;opacity:.85;}
+.close-alert{margin-left:auto;background:none;border:none;color:inherit;cursor:pointer;font-size:1rem;opacity:.7;}
+.close-alert:hover{opacity:1;}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:24px;}
+.kpi-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:20px;display:flex;flex-direction:column;gap:8px;
+  border-top:3px solid var(--accent);
+  transition:transform .2s,box-shadow .2s;
+}
+.kpi-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.kpi-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.kpi-val{font-size:2rem;font-weight:800;color:var(--accent);}
+.kpi-sub{font-size:.75rem;color:var(--muted);}
+.kpi-prog-bg{background:#2a2d45;border-radius:20px;height:6px;margin-top:4px;}
+.kpi-prog-fill{height:6px;border-radius:20px;transition:width .8s ease;}
+
+/* ── CHARTS GRID ── */
+.charts-main{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:24px;}
+.charts-bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px;}
+@media(max-width:900px){.charts-main,.charts-bottom{grid-template-columns:1fr;}}
+
+.chart-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;
+}
+.chart-card h3{font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:7px;}
+.chart-card canvas{max-height:240px;}
+
+/* ── RESPONSÁVEIS ── */
+.resp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:24px;}
+.resp-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;
+  display:flex;flex-direction:column;gap:10px;
+  transition:transform .2s;
+}
+.resp-card:hover{transform:translateY(-2px);}
+.resp-header{display:flex;align-items:center;gap:12px;}
+.resp-avatar{
+  width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;font-weight:800;color:#fff;flex-shrink:0;
+}
+.resp-name{font-weight:700;font-size:.95rem;}
+.resp-sub{font-size:.75rem;color:var(--muted);}
+.resp-stats{display:flex;gap:10px;}
+.resp-stat{flex:1;background:var(--card2);border-radius:10px;padding:8px;text-align:center;}
+.resp-stat .val{font-size:1.1rem;font-weight:800;}
+.resp-stat .lbl{font-size:.68rem;color:var(--muted);}
+.resp-rate-bg{background:#2a2d45;border-radius:20px;height:6px;}
+.resp-rate-fill{height:6px;border-radius:20px;transition:width .8s;}
+
+/* ── TABLE ── */
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:24px;}
+.table-card h3{font-size:.9rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:7px;}
+.tbl-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.tbl-toolbar input,.tbl-toolbar select{
+  background:var(--card2);border:1px solid var(--border);color:var(--text);
+  padding:8px 14px;border-radius:10px;font-size:.83rem;outline:none;flex:1;min-width:140px;max-width:240px;
+}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:linear-gradient(135deg,var(--indigo),var(--violet));}
+th{padding:11px 14px;font-size:.75rem;text-align:left;font-weight:600;color:#fff;letter-spacing:.4px;}
+td{padding:11px 14px;font-size:.83rem;color:var(--text);border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#1f2340;}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:700;}
+.badge.feito{background:#052e16;color:#4ade80;}
+.badge.pendente{background:#2d0a0a;color:#f87171;}
+
+/* ── MODAL ── */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px);}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:30px;width:100%;max-width:480px;animation:slideIn .3s ease;}
+.modal h2{font-size:1.1rem;font-weight:800;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.form-group label{font-size:.78rem;font-weight:600;color:var(--muted);}
+.form-group input,.form-group select{
+  background:var(--card2);border:1px solid var(--border);color:var(--text);
+  padding:10px 14px;border-radius:10px;font-size:.9rem;outline:none;
+}
+.form-group input:focus,.form-group select:focus{border-color:var(--indigo);}
+.modal-btns{display:flex;gap:10px;margin-top:6px;}
+.btn-cancel{flex:1;background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:10px;border-radius:10px;cursor:pointer;font-weight:600;}
+.btn-save{flex:2;background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;border:none;padding:10px;border-radius:10px;cursor:pointer;font-weight:700;}
+
+/* ── MINI TICKER ── */
+.ticker{
+  background:var(--card2);border-top:1px solid var(--border);
+  padding:10px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  font-size:.75rem;color:var(--muted);
+}
+.ticker-item{display:flex;align-items:center;gap:6px;}
+.ticker-dot{width:6px;height:6px;border-radius:50%;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr-left">
+    <div class="hdr-logo">🧹</div>
+    <div class="hdr-title">
+      <h1>Esquadrão Rumba</h1>
+      <p>Dashboard de Controle em Tempo Real</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="live-dot"></div>
+    <span class="live-label">AO VIVO</span>
+    <select class="sel-mes" id="sel-mes" onchange="renderAll()"></select>
+    <button class="btn-add" onclick="abrirModal()">＋ Nova Faxina</button>
+  </div>
+</header>
+
+<main>
+  <!-- ALERTS -->
+  <div id="alerts-wrap"></div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid" id="kpi-grid"></div>
+
+  <!-- CHARTS MAIN ROW -->
+  <div class="charts-main">
+    <div class="chart-card"><h3>📈 Evolução Diária de Faxinas</h3><canvas id="ch-linha"></canvas></div>
+    <div class="chart-card"><h3>🥧 Status Geral</h3><canvas id="ch-donut"></canvas></div>
+  </div>
+
+  <!-- CHARTS BOTTOM ROW -->
+  <div class="charts-bottom">
+    <div class="chart-card"><h3>👥 Faxinas por Responsável</h3><canvas id="ch-barras"></canvas></div>
+    <div class="chart-card"><h3>📍 Locais Mais Frequentes</h3><canvas id="ch-locais"></canvas></div>
+  </div>
+
+  <!-- RESPONSÁVEIS -->
+  <div id="resp-section">
+    <div class="chart-card" style="margin-bottom:24px;">
+      <h3>🏅 Desempenho Individual dos Responsáveis</h3>
+      <div class="resp-grid" id="resp-grid" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <h3>📋 Registro de Faxinas</h3>
+    <div class="tbl-toolbar">
+      <input type="text" id="busca" placeholder="🔍 Buscar…" oninput="renderTabela()"/>
+      <select id="filtro" onchange="renderTabela()">
+        <option value="">Todos</option>
+        <option value="feito">✅ Feitas</option>
+        <option value="pendente">⏳ Pendentes</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>📅 Data</th><th>📍 Local</th><th>👤 Responsável</th><th>Status</th><th>Ação</th></tr></thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- TICKER -->
+<div class="ticker" id="ticker"></div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal" style="display:none">
+  <div class="modal">
+    <h2>🧹 Nova Faxina</h2>
+    <div class="form-group"><label>📅 Data</label><input type="date" id="f-data"/></div>
+    <div class="form-group"><label>📍 Local</label><input type="text" id="f-local" placeholder="Ex: Cozinha, Banheiro…"/></div>
+    <div class="form-group"><label>👤 Responsável</label><input type="text" id="f-resp" placeholder="Nome de quem pediu"/></div>
+    <div class="form-group">
+      <label>✅ Status</label>
+      <select id="f-status"><option value="pendente">⏳ Pendente</option><option value="feito">✅ Feita</option></select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-save" onclick="salvarFaxina()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ DADOS ══════════════════════════════════════════════════════
+function load(){return JSON.parse(localStorage.getItem('faxinas_rumba')||'[]');}
+function save(d){localStorage.setItem('faxinas_rumba',JSON.stringify(d));}
+
+const COLORS=['#818cf8','#a78bfa','#34d399','#f472b6','#fb923c','#38bdf8','#facc15','#f87171'];
+const AVATAR_COLORS=['#4f46e5','#7c3aed','#16a34a','#dc2626','#f59e0b','#0ea5e9','#d946ef','#f97316'];
+
+// ══ SELECT MÊS ════════════════════════════════════════════════
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+             'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function buildSel(){
+  const sel=document.getElementById('sel-mes');
+  const hoje=new Date();
+  for(let i=0;i<12;i++){
+    const d=new Date(hoje.getFullYear(),hoje.getMonth()-i,1);
+    const v=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const o=document.createElement('option');
+    o.value=v; o.textContent=`${MESES[d.getMonth()]} ${d.getFullYear()}`;
+    sel.appendChild(o);
+  }
+}
+
+function mesSel(){return document.getElementById('sel-mes').value;}
+
+function fmtD(s){if(!s)return'—';const[y,m,d]=s.split('-');return`${d}/${m}/${y}`;}
+
+// ══ CHARTS REGISTRY ══════════════════════════════════════════
+const charts={};
+function destroyAll(){Object.keys(charts).forEach(k=>{charts[k].destroy();delete charts[k];});}
+
+// ══ RENDER ALL ════════════════════════════════════════════════
+function renderAll(){
+  const mes=mesSel();
+  const todos=load();
+  const dados=todos.filter(f=>f.data&&f.data.startsWith(mes));
+
+  renderAlerts(dados);
+  renderKPIs(dados,mes);
+  renderCharts(dados,mes);
+  renderResponsaveis(dados);
+  renderTabela();
+  renderTicker(todos);
+}
+
+// ══ ALERTS ════════════════════════════════════════════════════
+function renderAlerts(dados){
+  const wrap=document.getElementById('alerts-wrap');
+  wrap.innerHTML='';
+  const pendentes=dados.filter(f=>f.status==='pendente');
+  if(pendentes.length){
+    const lista=pendentes.slice(0,4).map(f=>`${f.local} (${f.responsavel})`).join(' · ');
+    wrap.innerHTML+=`
+      <div class="alert-banner warn">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <strong>${pendentes.length} tarefa${pendentes.length>1?'s':''} pendente${pendentes.length>1?'s':''}!</strong>
+          <span>${lista}${pendentes.length>4?` e mais ${pendentes.length-4}…`:''}</span>
+        </div>
+        <button class="close-alert" onclick="this.parentElement.remove()">✕</button>
+      </div>`;
+  }
+  if(dados.length===0){
+    wrap.innerHTML+=`
+      <div class="alert-banner info">
+        <div class="alert-icon">ℹ️</div>
+        <div class="alert-body">
+          <strong>Nenhuma faxina registrada neste mês.</strong>
+          <span>Clique em "+ Nova Faxina" para começar.</span>
+        </div>
+      </div>`;
+  }
+}
+
+// ══ KPIs ══════════════════════════════════════════════════════
+function renderKPIs(dados,mes){
+  const total=dados.length;
+  const feitas=dados.filter(f=>f.status==='feito').length;
+  const pendentes=total-feitas;
+  const taxa=total?Math.round(feitas/total*100):0;
+
+  const porResp={};
+  dados.forEach(f=>{porResp[f.responsavel]=(porResp[f.responsavel]||0)+1;});
+  const estrela=Object.entries(porResp).sort((a,b)=>b[1]-a[1])[0];
+
+  const porLocal={};
+  dados.forEach(f=>{porLocal[f.local]=(porLocal[f.local]||0)+1;});
+  const topLocal=Object.entries(porLocal).sort((a,b)=>b[1]-a[1])[0];
+
+  const g=document.getElementById('kpi-grid');
+  g.innerHTML=`
+    ${kpi('Total','📋',total,'Faxinas no mês','var(--indigo)',taxa)}
+    ${kpi('Concluídas','✅',feitas,'','var(--green)',taxa,true)}
+    ${kpi('Pendentes','⏳',pendentes,'Aguardando','var(--red)',pendentes/Math.max(total,1)*100)}
+    ${kpi('Taxa de Conclusão','📊',taxa+'%','do mês concluído','var(--violet)',taxa,true)}
+    ${kpi('Mais Ativo','🏆',estrela?estrela[0]:'—',estrela?`${estrela[1]} faxinas`:'','var(--amber)',100)}
+    ${kpi('Local Top','📍',topLocal?topLocal[0]:'—',topLocal?`${topLocal[1]}x limpo`:'','var(--sky)',100)}
+  `;
+}
+function kpi(label,icon,val,sub,color,pct=0,showBar=false){
+  const bar=showBar?`<div class="kpi-prog-bg"><div class="kpi-prog-fill" style="width:${pct}%;background:${color};"></div></div>`:'';
+  return `<div class="kpi-card" style="--accent:${color}">
+    <div class="kpi-label">${icon} ${label}</div>
+    <div class="kpi-val">${val}</div>
+    ${sub?`<div class="kpi-sub">${sub}</div>`:''}
+    ${bar}
+  </div>`;
+}
+
+// ══ CHARTS ════════════════════════════════════════════════════
+function renderCharts(dados,mes){
+  destroyAll();
+
+  // ── Linha diária ──
+  const [ano,numMes]=mes.split('-');
+  const diasNoMes=new Date(ano,numMes,0).getDate();
+  const diasLabels=[],feitasDia=[],pendentesDia=[];
+  for(let d=1;d<=diasNoMes;d++){
+    const s=`${mes}-${String(d).padStart(2,'0')}`;
+    diasLabels.push(`${d}`);
+    feitasDia.push(dados.filter(f=>f.data===s&&f.status==='feito').length);
+    pendentesDia.push(dados.filter(f=>f.data===s&&f.status==='pendente').length);
+  }
+  charts.linha=new Chart(document.getElementById('ch-linha'),{
+    type:'line',
+    data:{labels:diasLabels,datasets:[
+      {label:'Feitas',data:feitasDia,borderColor:'#4ade80',backgroundColor:'rgba(74,222,128,.1)',tension:.4,fill:true,pointRadius:3},
+      {label:'Pendentes',data:pendentesDia,borderColor:'#f87171',backgroundColor:'rgba(248,113,113,.08)',tension:.4,fill:true,pointRadius:3},
+    ]},
+    options:{responsive:true,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},
+      scales:{x:{ticks:{color:'#64748b',maxTicksLimit:15},grid:{color:'#1e2235'}},
+              y:{ticks:{color:'#64748b',stepSize:1},grid:{color:'#1e2235'},beginAtZero:true}}}
+  });
+
+  // ── Donut ──
+  const feitas=dados.filter(f=>f.status==='feito').length;
+  const pendentes=dados.length-feitas;
+  charts.donut=new Chart(document.getElementById('ch-donut'),{
+    type:'doughnut',
+    data:{labels:['✅ Feitas','⏳ Pendentes'],
+      datasets:[{data:[feitas,pendentes],backgroundColor:['#16a34a','#dc2626'],borderWidth:0,hoverOffset:10}]},
+    options:{responsive:true,cutout:'68%',
+      plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:11}}},
+        tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw}`}}}}
+  });
+
+  // ── Barras responsável ──
+  const porResp={};
+  dados.forEach(f=>{
+    if(!porResp[f.responsavel])porResp[f.responsavel]={f:0,p:0};
+    f.status==='feito'?porResp[f.responsavel].f++:porResp[f.responsavel].p++;
+  });
+  const rLabels=Object.keys(porResp);
+  charts.barras=new Chart(document.getElementById('ch-barras'),{
+    type:'bar',
+    data:{labels:rLabels,datasets:[
+      {label:'Feitas',data:rLabels.map(r=>porResp[r].f),backgroundColor:'rgba(129,140,248,.8)',borderRadius:6},
+      {label:'Pendentes',data:rLabels.map(r=>porResp[r].p),backgroundColor:'rgba(248,113,113,.8)',borderRadius:6},
+    ]},
+    options:{responsive:true,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},
+      scales:{x:{ticks:{color:'#64748b'},grid:{color:'#1e2235'}},
+              y:{ticks:{color:'#64748b',stepSize:1},grid:{color:'#1e2235'},beginAtZero:true}}}
+  });
+
+  // ── Locais ──
+  const porLocal={};
+  dados.forEach(f=>{porLocal[f.local]=(porLocal[f.local]||0)+1;});
+  const lSorted=Object.entries(porLocal).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  charts.locais=new Chart(document.getElementById('ch-locais'),{
+    type:'bar',
+    data:{labels:lSorted.map(l=>l[0]),
+      datasets:[{label:'Ocorrências',data:lSorted.map(l=>l[1]),
+        backgroundColor:lSorted.map((_,i)=>COLORS[i%COLORS.length]),borderRadius:6}]},
+    options:{indexAxis:'y',responsive:true,
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#64748b',stepSize:1},grid:{color:'#1e2235'},beginAtZero:true},
+              y:{ticks:{color:'#94a3b8'},grid:{color:'#1e2235'}}}}
+  });
+}
+
+// ══ RESPONSÁVEIS ════════════════════════════════════════════
+function renderResponsaveis(dados){
+  const porResp={};
+  dados.forEach(f=>{
+    if(!porResp[f.responsavel])porResp[f.responsavel]={total:0,feito:0};
+    porResp[f.responsavel].total++;
+    if(f.status==='feito')porResp[f.responsavel].feito++;
+  });
+  const sorted=Object.entries(porResp).sort((a,b)=>b[1].total-a[1].total);
+  const medals=['🥇','🥈','🥉'];
+  const grid=document.getElementById('resp-grid');
+  if(sorted.length===0){grid.innerHTML='<p style="color:var(--muted);font-size:.85rem;">Nenhum dado neste mês.</p>';return;}
+  grid.innerHTML=sorted.map(([nome,stats],i)=>{
+    const taxa=Math.round(stats.feito/stats.total*100);
+    const ini=nome.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const cor=AVATAR_COLORS[i%AVATAR_COLORS.length];
+    return `<div class="resp-card">
+      <div class="resp-header">
+        <div class="resp-avatar" style="background:${cor}">${ini}</div>
+        <div>
+          <div class="resp-name">${medals[i]||''} ${nome}</div>
+          <div class="resp-sub">${stats.total} faxina${stats.total>1?'s':''} no mês</div>
+        </div>
+      </div>
+      <div class="resp-stats">
+        <div class="resp-stat"><div class="val" style="color:#4ade80">${stats.feito}</div><div class="lbl">Feitas</div></div>
+        <div class="resp-stat"><div class="val" style="color:#f87171">${stats.total-stats.feito}</div><div class="lbl">Pendentes</div></div>
+        <div class="resp-stat"><div class="val" style="color:#818cf8">${taxa}%</div><div class="lbl">Taxa</div></div>
+      </div>
+      <div class="resp-rate-bg"><div class="resp-rate-fill" style="width:${taxa}%;background:${cor};"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ══ TABELA ════════════════════════════════════════════════════
+function renderTabela(){
+  const mes=mesSel();
+  const busca=document.getElementById('busca').value.toLowerCase();
+  const filtro=document.getElementById('filtro').value;
+  let dados=load().filter(f=>f.data&&f.data.startsWith(mes));
+  if(busca) dados=dados.filter(f=>f.local.toLowerCase().includes(busca)||f.responsavel.toLowerCase().includes(busca));
+  if(filtro) dados=dados.filter(f=>f.status===filtro);
+  dados.sort((a,b)=>b.data.localeCompare(a.data));
+  const tbody=document.getElementById('tbl-body');
+  if(!dados.length){tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">Nenhuma faxina encontrada.</td></tr>`;return;}
+  tbody.innerHTML=dados.map((f,i)=>`
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td>${fmtD(f.data)}</td>
+      <td>${f.local}</td>
+      <td>${f.responsavel}</td>
+      <td><span class="badge ${f.status}">${f.status==='feito'?'✅ Feita':'⏳ Pendente'}</span></td>
+      <td>
+        <button onclick="toggleStatus(${f.id})" title="Alternar" style="background:none;border:none;cursor:pointer;font-size:1rem;">
+          ${f.status==='feito'?'🔄':'✅'}
+        </button>
+        <button onclick="deletar(${f.id})" title="Remover" style="background:#2d0a0a;color:#f87171;border:none;border-radius:6px;padding:3px 8px;font-size:.75rem;cursor:pointer;margin-left:4px;">🗑</button>
+      </td>
+    </tr>`).join('');
+}
+
+// ══ TICKER ════════════════════════════════════════════════════
+function renderTicker(todos){
+  const tick=document.getElementById('ticker');
+  const feitas=todos.filter(f=>f.status==='feito').length;
+  const pendentes=todos.filter(f=>f.status==='pendente').length;
+  const agora=new Date().toLocaleTimeString('pt-BR');
+  tick.innerHTML=`
+    <div class="ticker-item"><div class="ticker-dot" style="background:#818cf8"></div>Total geral: <b>${todos.length}</b></div>
+    <div class="ticker-item"><div class="ticker-dot" style="background:#4ade80"></div>Feitas: <b>${feitas}</b></div>
+    <div class="ticker-item"><div class="ticker-dot" style="background:#f87171"></div>Pendentes: <b>${pendentes}</b></div>
+    <div class="ticker-item" style="margin-left:auto;">🕒 Atualizado: ${agora}</div>
+  `;
+}
+
+// ══ ACTIONS ═══════════════════════════════════════════════════
+function toggleStatus(id){
+  const d=load();
+  const f=d.find(x=>x.id===id);
+  if(f){f.status=f.status==='feito'?'pendente':'feito';save(d);renderAll();}
+}
+function deletar(id){
+  if(!confirm('Remover esta faxina?'))return;
+  save(load().filter(x=>x.id!==id));
+  renderAll();
+}
+
+// ══ MODAL ═════════════════════════════════════════════════════
+function abrirModal(){
+  document.getElementById('f-data').value=new Date().toISOString().split('T')[0];
+  document.getElementById('f-local').value='';
+  document.getElementById('f-resp').value='';
+  document.getElementById('f-status').value='pendente';
+  document.getElementById('modal').style.display='flex';
+}
+function fecharModal(){document.getElementById('modal').style.display='none';}
+function salvarFaxina(){
+  const data=document.getElementById('f-data').value;
+  const local=document.getElementById('f-local').value.trim();
+  const responsavel=document.getElementById('f-resp').value.trim();
+  const status=document.getElementById('f-status').value;
+  if(!data||!local||!responsavel){alert('⚠️ Preencha todos os campos!');return;}
+  const d=load();
+  d.push({id:Date.now(),data,local,responsavel,status});
+  save(d);
+  fecharModal();
+  renderAll();
+}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)fecharModal();});
+
+// ══ REALTIME (polling 5s) ════════════════════════════════════
+let _snapshot=JSON.stringify(load());
+setInterval(()=>{
+  const curr=JSON.stringify(load());
+  if(curr!==_snapshot){_snapshot=curr;renderAll();}
+  renderTicker(load());
+},5000);
+
+// ══ INIT ══════════════════════════════════════════════════════
+buildSel();
+renderAll();
+</script>
+</body>
+</html>
